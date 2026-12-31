@@ -1,0 +1,36 @@
+name: Build unsigned Cyanide test IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - subtype5-bulk-fix-test
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Build unsigned IPA
+        run: ./build.sh
+
+      - name: Collect IPA
+        run: |
+          ls -la build
+          cp -L build/Cyanide.ipa build/Cyanide-subtype5-test.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cyanide-subtype5-test-ipa
+          path: build/Cyanide-subtype5-test.ipa
+          if-no-files-found: error
